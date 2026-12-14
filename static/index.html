@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BC Fire Watch</title>
+    <meta
+      name="description"
+      content="British Columbia wildfire activity: active fires, season comparison, and regional trends from open data."
+    />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="hero wrap">
+      <h1 class="brand">BC Fire Watch</h1>
+      <p class="tagline">
+        Active BC wildfires, this season’s burn, and how years compare — from open
+        data through Parquet and DuckDB.
+      </p>
+
+      <div id="page-error" class="error" hidden></div>
+
+      <div class="headlines" aria-label="Headline statistics">
+        <div class="stat">
+          <span class="stat-label">Active fires</span>
+          <span class="stat-value" id="stat-active">…</span>
+          <span class="stat-note">Not yet Out</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Hectares this season</span>
+          <span class="stat-value" id="stat-hectares">…</span>
+          <span class="stat-note" id="stat-season-year"></span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Fires this week</span>
+          <span class="stat-value" id="stat-week">…</span>
+          <span class="stat-note" id="stat-asof"></span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="section wrap">
+        <h2>Active fires</h2>
+        <p class="section-lead">
+          Current non-Out incidents on the map. Quiet in winter is normal.
+        </p>
+        <div id="map" role="img" aria-label="Map of active British Columbia wildfires"></div>
+        <p id="map-empty" class="map-empty" hidden></p>
+      </section>
+
+      <section class="section wrap">
+        <h2>Season comparison</h2>
+        <p class="section-lead">
+          Hectares by year, 2017–present. 2025 fills from seasonal KMZ when history is missing.
+        </p>
+        <div class="chart-wrap">
+          <canvas id="season-chart" aria-label="Bar chart of hectares by fire season"></canvas>
+        </div>
+      </section>
+
+      <section class="section wrap">
+        <h2>Regional activity</h2>
+        <p class="section-lead">
+          Last 7 and 30 days in the dataset by fire centre. Pick one region to focus.
+        </p>
+        <div class="regions-toolbar">
+          <label>
+            Fire centre
+            <select id="centre-select"></select>
+          </label>
+        </div>
+        <table class="regions-table" id="regions-table">
+          <thead>
+            <tr>
+              <th>Centre</th>
+              <th>Fires 7d</th>
+              <th>Ha 7d</th>
+              <th>Fires 30d</th>
+              <th>Ha 30d</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p class="footer-meta" id="regions-asof"></p>
+      </section>
+
+      <section class="how wrap">
+        <h2>How this works</h2>
+        <ol>
+          <li>Ingest pulls BC Wildfire open data into hive-partitioned Parquet.</li>
+          <li>DuckDB answers active fires, season totals, comparisons, and regions.</li>
+          <li>FastAPI serves JSON (cached per day) plus this page.</li>
+          <li>No database server — Parquet files in the repo, refreshed on a schedule.</li>
+        </ol>
+        <p class="footer-meta">
+          Data: BC Wildfire Service open data. Not an official government product.
+        </p>
+      </section>
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>
